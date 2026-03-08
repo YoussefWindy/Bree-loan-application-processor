@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import sys,json; data=json.load\\(sys.stdin\\); print\\(data[0][''text'']\\)\")",
+      "Bash(npm install)",
+      "Bash(npx jest --no-cache)",
+      "Bash(timeout 5 npx tsx src/index.ts)",
+      "mcp__Claude_Preview__preview_start"
+    ]
+  }
+}
