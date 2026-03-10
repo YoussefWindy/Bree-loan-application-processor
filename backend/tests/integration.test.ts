@@ -41,6 +41,7 @@ describe('Application Submission', () => {
       .expect(201);
 
     expect(res.body.status).toBe('flagged_for_review');
+    expect(res.body.flagged_reason).toBe('score_review');
     expect(res.body.score).toBeCloseTo(73.85, 1);
   });
 
@@ -299,7 +300,7 @@ describe('Webhook Disbursement', () => {
     expect(check.body.retry_count).toBe(1);
   });
 
-  it('escalates to flagged_for_review after max retries', async () => {
+  it('escalates to flagged_for_review after max retries with flagged_reason', async () => {
     const submit = await request(app)
       .post('/applications')
       .send(scenarios.scenario1_jane_1500.input);
@@ -317,11 +318,12 @@ describe('Webhook Disbursement', () => {
         .expect(200);
     }
 
-    // Should be flagged_for_review after exhausting retries
+    // Should be flagged_for_review with reason after exhausting retries
     const check = await request(app)
       .get(`/applications/${submit.body.id}`)
       .expect(200);
     expect(check.body.status).toBe('flagged_for_review');
+    expect(check.body.flagged_reason).toBe('max_retries_exceeded');
   });
 });
 

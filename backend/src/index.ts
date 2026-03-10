@@ -8,7 +8,6 @@ async function main() {
   await getDb();
   console.log('Database initialized');
 
-  // Start the disbursement timeout checker
   startTimeoutChecker();
   console.log(`Timeout checker started (interval: ${config.disbursement.timeoutCheckIntervalMs}ms)`);
 

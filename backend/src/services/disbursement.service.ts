@@ -57,6 +57,8 @@ export async function processWebhook(payload: WebhookPayload) {
   } else {
     // Failure
     const retryId = uuidv4();
+    const maxAttempts = config.disbursement.maxRetryAttempts;
+    const shouldEscalate = retryCount % maxAttempts === maxAttempts - 1;
 
     await transition({
       applicationId: payload.application_id,
@@ -65,40 +67,38 @@ export async function processWebhook(payload: WebhookPayload) {
       retryId,
       details: {
         transaction_id: payload.transaction_id,
-        retry_count: retryCount + 1,
+        retry_count: retryCount,
       },
     });
 
-    // Update retry count
-    db.run(
-      `UPDATE applications SET retry_count = retry_count + 1, updated_at = datetime('now') WHERE id = ?`,
-      [payload.application_id]
-    );
-    saveDb();
+    if (shouldEscalate) {
+      // Max retries exceeded — escalate to manual review (don't increment retry_count)
+      await transition({
+        applicationId: payload.application_id,
+        targetState: 'flagged_for_review',
+        eventType: 'max_retries_exceeded',
+        flaggedReason: 'max_retries_exceeded',
+        details: {
+          retry_count: retryCount,
+          max_attempts: maxAttempts,
+        },
+      });
+    } else {
+      // Increment retry count and auto-retry
+      db.run(
+        `UPDATE applications SET retry_count = retry_count + 1, updated_at = datetime('now') WHERE id = ?`,
+        [payload.application_id]
+      );
+      saveDb();
 
-    const newRetryCount = retryCount + 1;
-
-    if (newRetryCount < config.disbursement.maxRetryAttempts) {
-      // Auto-retry: queue again
       await transition({
         applicationId: payload.application_id,
         targetState: 'disbursement_queued',
         eventType: 'disbursement_retry',
         retryId,
         details: {
-          attempt: newRetryCount + 1,
-          max_attempts: config.disbursement.maxRetryAttempts,
-        },
-      });
-    } else {
-      // Max retries exceeded — escalate to review
-      await transition({
-        applicationId: payload.application_id,
-        targetState: 'flagged_for_review',
-        eventType: 'max_retries_exceeded',
-        details: {
-          retry_count: newRetryCount,
-          max_attempts: config.disbursement.maxRetryAttempts,
+          attempt: retryCount + 2,
+          max_attempts: maxAttempts,
         },
       });
     }
@@ -112,7 +112,6 @@ export async function checkTimeouts(): Promise<string[]> {
   const timeoutMs = config.disbursement.timeoutMs;
   const timeoutSeconds = timeoutMs / 1000;
 
-  // Find applications in disbursement_queued that have been there longer than the timeout
   const result = db.exec(
     `SELECT id FROM applications
      WHERE status = 'disbursement_queued'
@@ -133,11 +132,12 @@ export async function checkTimeouts(): Promise<string[]> {
         applicationId: appId,
         targetState: 'flagged_for_review',
         eventType: 'disbursement_timeout',
+        flaggedReason: 'disbursement_timeout',
         details: { timeout_ms: timeoutMs },
       });
       timedOutIds.push(appId);
     } catch {
-      // If transition fails (e.g., already transitioned), skip
+      // If transition fails, skip
     }
   }
 
@@ -152,7 +152,7 @@ export function startTimeoutChecker(): void {
     try {
       await checkTimeouts();
     } catch {
-      // Silently continue — timeout checker is best-effort
+      // Silently continue
     }
   }, config.disbursement.timeoutCheckIntervalMs);
 }
@@ -163,3 +163,4 @@ export function stopTimeoutChecker(): void {
     timeoutInterval = null;
   }
 }
+

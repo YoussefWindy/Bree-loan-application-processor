@@ -45,9 +45,9 @@ export const config = {
   stateTransitions: {
     submitted: ['processing'],
     processing: ['approved', 'denied', 'flagged_for_review'],
-    flagged_for_review: ['approved', 'denied'/*, 'partially_approved'*/],
+    flagged_for_review: ['approved', 'denied', 'partially_approved'],
     approved: ['disbursement_queued'],
-    //partially_approved: ['disbursement_queued'],
+    partially_approved: ['disbursement_queued'],
     disbursement_queued: ['disbursed', 'disbursement_failed', 'flagged_for_review'],
     disbursement_failed: ['disbursement_queued', 'flagged_for_review'],
     denied: [] as string[],
@@ -55,12 +55,12 @@ export const config = {
   } as Record<string, string[]>,
 
   disbursement: {
-    maxRetryAttempts: parseInt(process.env.MAX_RETRY_ATTEMPTS || '3', 10),
-    timeoutMs: parseInt(process.env.DISBURSEMENT_TIMEOUT_MS || '1800000', 10),
-    timeoutCheckIntervalMs: parseInt(process.env.TIMEOUT_CHECK_INTERVAL_MS || '30000', 10),
+    maxRetryAttempts: 3,
+    timeoutMs: 1800000, // 5 hours
+    timeoutCheckIntervalMs: 30000, // 5 minutes
   },
 
   duplicatePrevention: {
-    windowMs: parseInt(process.env.DUPLICATE_WINDOW_MS || '300000', 10),
+    windowMs: 30000, // 5 minutes
   },
 };

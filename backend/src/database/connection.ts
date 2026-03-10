@@ -28,6 +28,15 @@ export async function getDb(): Promise<Database> {
   db.run('PRAGMA foreign_keys=ON;');
   db.exec(schemaSQL);
 
+  // Migration: add flagged_reason column if missing (for existing databases)
+  const cols = db.exec("PRAGMA table_info(applications)");
+  if (cols.length > 0) {
+    const hasCol = cols[0].values.some((row) => row[1] === 'flagged_reason');
+    if (!hasCol) {
+      db.run("ALTER TABLE applications ADD COLUMN flagged_reason TEXT");
+    }
+  }
+
   // Persist after schema creation
   saveDb();
 

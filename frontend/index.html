@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bree Loan Processor</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="layout">
+    <nav class="sidebar">
+      <div class="sidebar-header">
+        <h1>Bree</h1>
+        <p>Loan Processor</p>
+      </div>
+      <ul class="nav-tabs">
+        <li data-tab="submit" class="active">
+          <span class="tab-icon">+</span> Submit Application
+        </li>
+        <li data-tab="lookup">
+          <span class="tab-icon">&#128269;</span> Lookup
+        </li>
+        <li data-tab="admin-list">
+          <span class="tab-icon">&#9776;</span> Admin List
+        </li>
+        <li data-tab="review">
+          <span class="tab-icon">&#10003;</span> Admin Review
+        </li>
+        <li data-tab="webhook">
+          <span class="tab-icon">&#9889;</span> Webhook
+        </li>
+        <li data-tab="audit">
+          <span class="tab-icon">&#128220;</span> Audit Log
+        </li>
+        <li data-tab="errors">
+          <span class="tab-icon">&#9888;</span> Error Demos
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        <div class="recent-apps" id="recent-apps">
+          <h4>Recent IDs</h4>
+          <div id="recent-list"></div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="content">
+      <!-- SUBMIT TAB -->
+      <section id="tab-submit" class="tab-content active">
+        <h2>Submit Loan Application</h2>
+        <div class="preset-bar">
+          <span class="preset-label">Load scenario:</span>
+          <div class="preset-buttons" id="preset-buttons"></div>
+        </div>
+        <div class="split-panel">
+          <div class="form-panel">
+            <form id="submit-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="applicant_name">Applicant Name</label>
+                  <input type="text" id="applicant_name" required>
+                </div>
+                <div class="form-group">
+                  <label for="email">Email</label>
+                  <input type="email" id="email" required>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="loan_amount">Loan Amount ($)</label>
+                  <input type="number" id="loan_amount" step="0.01" required>
+                </div>
+                <div class="form-group">
+                  <label for="stated_monthly_income">Stated Monthly Income ($)</label>
+                  <input type="number" id="stated_monthly_income" step="0.01" required>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="employment_status">Employment Status</label>
+                  <select id="employment_status" required>
+                    <option value="employed">Employed</option>
+                    <option value="self-employed">Self-Employed</option>
+                    <option value="unemployed">Unemployed</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="documented_monthly_income">Documented Income ($) <span class="optional">optional</span></label>
+                  <input type="number" id="documented_monthly_income" step="0.01">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="bank_ending_balance">Bank Ending Balance ($) <span class="optional">optional</span></label>
+                  <input type="number" id="bank_ending_balance" step="0.01">
+                </div>
+                <div class="form-group">
+                  <label for="bank_has_overdrafts">Has Overdrafts?</label>
+                  <select id="bank_has_overdrafts">
+                    <option value="">Unknown</option>
+                    <option value="false">No</option>
+                    <option value="true">Yes</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="bank_has_consistent_deposits">Consistent Deposits?</label>
+                  <select id="bank_has_consistent_deposits">
+                    <option value="">Unknown</option>
+                    <option value="true">Yes</option>
+                    <option value="false">No</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="monthly_withdrawals">Monthly Withdrawals ($) <span class="optional">optional</span></label>
+                  <input type="number" id="monthly_withdrawals" step="0.01">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="monthly_deposits">Monthly Deposits ($) <span class="optional">optional</span></label>
+                  <input type="number" id="monthly_deposits" step="0.01">
+                </div>
+                <div class="form-group"></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Submit Application</button>
+            </form>
+          </div>
+          <div class="response-panel" id="submit-response">
+            <p class="placeholder">Submit an application to see the response</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOOKUP TAB -->
+      <section id="tab-lookup" class="tab-content">
+        <h2>Lookup Application</h2>
+        <div class="split-panel">
+          <div class="form-panel">
+            <div class="form-group">
+              <label for="lookup-id">Application ID</label>
+              <input type="text" id="lookup-id" placeholder="Paste application ID...">
+            </div>
+            <button class="btn btn-primary" onclick="lookupApplication()">Lookup</button>
+          </div>
+          <div class="response-panel" id="lookup-response">
+            <p class="placeholder">Enter an application ID to look it up</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN LIST TAB -->
+      <section id="tab-admin-list" class="tab-content">
+        <h2>Admin: Application List</h2>
+        <div class="filter-bar">
+          <label for="status-filter">Filter by status:</label>
+          <select id="status-filter">
+            <option value="">All</option>
+            <option value="submitted">Submitted</option>
+            <option value="processing">Processing</option>
+            <option value="approved">Approved</option>
+            <option value="denied">Denied</option>
+            <option value="flagged_for_review">Flagged for Review</option>
+            <option value="partially_approved">Partially Approved</option>
+            <option value="disbursement_queued">Disbursement Queued</option>
+            <option value="disbursement_failed">Disbursement Failed</option>
+            <option value="disbursed">Disbursed</option>
+          </select>
+          <button class="btn btn-secondary" onclick="loadAdminList()">Refresh</button>
+        </div>
+        <div id="admin-list-container">
+          <p class="placeholder">Click Refresh to load applications</p>
+        </div>
+      </section>
+
+      <!-- REVIEW TAB -->
+      <section id="tab-review" class="tab-content">
+        <h2>Admin: Review Application</h2>
+        <div class="split-panel">
+          <div class="form-panel">
+            <div class="form-group">
+              <label for="review-id">Application ID</label>
+              <input type="text" id="review-id" placeholder="Paste flagged application ID...">
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="loadFlagged()" style="margin-bottom:1rem">Load Flagged Applications</button>
+            <div id="flagged-list"></div>
+            <div class="form-group">
+              <label>Decision</label>
+              <div class="radio-group">
+                <label><input type="radio" name="review-decision" value="approved"> Approve</label>
+                <label><input type="radio" name="review-decision" value="denied"> Deny</label>
+                <label><input type="radio" name="review-decision" value="partially_approved"> Partially Approve</label>
+              </div>
+            </div>
+            <div class="form-group" id="partial-amount-group" style="display:none">
+              <label for="approved-amount">Approved Loan Amount ($)</label>
+              <input type="number" id="approved-amount" step="0.01">
+            </div>
+            <div class="form-group">
+              <label for="review-note">Review Note</label>
+              <textarea id="review-note" rows="3" placeholder="Optional note..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="submitReview()">Submit Review</button>
+          </div>
+          <div class="response-panel" id="review-response">
+            <p class="placeholder">Review a flagged application to see the result</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- WEBHOOK TAB -->
+      <section id="tab-webhook" class="tab-content">
+        <h2>Send Webhook</h2>
+        <div class="split-panel">
+          <div class="form-panel">
+            <div class="form-group">
+              <label for="webhook-app-id">Application ID</label>
+              <input type="text" id="webhook-app-id" placeholder="Paste application ID...">
+            </div>
+            <div class="form-group">
+              <label for="webhook-status">Status</label>
+              <select id="webhook-status">
+                <option value="success">Success</option>
+                <option value="failure">Failure</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="webhook-txn-id">Transaction ID</label>
+              <div class="input-with-btn">
+                <input type="text" id="webhook-txn-id">
+                <button class="btn btn-secondary btn-sm" onclick="regenerateTxnId()">New</button>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="sendWebhook()">Send Webhook</button>
+            <div class="quick-actions">
+              <button class="btn btn-success btn-sm" onclick="quickWebhook('success')">Quick Success</button>
+              <button class="btn btn-danger btn-sm" onclick="quickWebhook('failure')">Quick Failure</button>
+              <button class="btn btn-secondary btn-sm" onclick="replayLastWebhook()">Replay Last</button>
+            </div>
+          </div>
+          <div class="response-panel" id="webhook-response">
+            <p class="placeholder">Send a webhook to see the response</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- AUDIT LOG TAB -->
+      <section id="tab-audit" class="tab-content">
+        <h2>Audit Log</h2>
+        <div class="filter-bar">
+          <label for="audit-app-id">Application ID:</label>
+          <input type="text" id="audit-app-id" placeholder="Leave empty for all events..." style="flex:1;max-width:400px">
+          <button class="btn btn-primary" onclick="loadAuditLog()">Load</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('audit-app-id').value='';loadAuditLog()">All Events</button>
+        </div>
+        <div id="audit-log-container">
+          <p class="placeholder">Click Load to view audit events</p>
+        </div>
+      </section>
+
+      <!-- ERROR DEMOS TAB -->
+      <section id="tab-errors" class="tab-content">
+        <h2>Error Demos</h2>
+        <p class="section-desc">One-click demos for each error scenario. Each runs a multi-step sequence.</p>
+        <div class="demo-buttons">
+          <button class="btn btn-demo" onclick="demoDuplicate()">
+            <strong>Duplicate Submission</strong>
+            <span>Submit same app twice &rarr; 409</span>
+          </button>
+          <button class="btn btn-demo" onclick="demoInvalidTransition()">
+            <strong>Invalid State Transition</strong>
+            <span>denied &rarr; processing &rarr; 409</span>
+          </button>
+          <button class="btn btn-demo" onclick="demoWebhookReplay()">
+            <strong>Webhook Replay</strong>
+            <span>Same txn_id twice &rarr; idempotent 200</span>
+          </button>
+          <button class="btn btn-demo" onclick="demoValidationError()">
+            <strong>Validation Error</strong>
+            <span>Empty submission &rarr; 400</span>
+          </button>
+        </div>
+        <div class="demo-log" id="demo-log">
+          <p class="placeholder">Click a demo button to run it</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

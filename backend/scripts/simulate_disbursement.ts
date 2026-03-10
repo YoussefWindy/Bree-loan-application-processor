@@ -2,7 +2,7 @@
  * Webhook Disbursement Simulator
  *
  * Usage:
- *   npx tsx scripts/simulate_disbursement.ts <application_id> [scenario]
+ *   npm run simulate <application_id> [scenario]
  *
  * Scenarios:
  *   success   - Sends a successful disbursement webhook (default)

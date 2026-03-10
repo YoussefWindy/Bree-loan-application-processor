@@ -4,7 +4,9 @@ import {
   listApplications,
   getApplication,
   reviewApplication,
+  reprocessApplication,
   getAuditLog,
+  getGlobalAuditLog,
 } from '../services/application.service';
 import { checkTimeouts } from '../services/disbursement.service';
 
@@ -43,6 +45,27 @@ router.post('/applications/:id/review', async (req: Request<{ id: string }>, res
       note,
       approved_loan_amount
     );
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/applications/:id/reprocess', async (req: Request<{ id: string }>, res: Response, next: NextFunction) => {
+  try {
+    const result = await reprocessApplication(req.params.id);
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/audit-log', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const applicationId = req.query.application_id as string | undefined;
+    const result = applicationId
+      ? await getAuditLog(applicationId)
+      : await getGlobalAuditLog();
     res.json(result);
   } catch (err) {
     next(err);

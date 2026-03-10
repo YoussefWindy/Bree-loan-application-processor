@@ -2,12 +2,12 @@
   "name": "bree-loan-application-processor",
   "version": "1.0.0",
   "description": "AI-Powered Loan Application Processor",
-  "main": "src/index.ts",
+  "main": "backend/src/index.ts",
   "scripts": {
-    "start": "tsx src/index.ts",
-    "dev": "tsx watch src/index.ts",
+    "start": "tsx backend/src/index.ts",
+    "dev": "tsx watch backend/src/index.ts",
     "test": "jest --forceExit --detectOpenHandles",
-    "simulate": "tsx scripts/simulate_disbursement.ts"
+    "simulate": "tsx backend/scripts/simulate_disbursement.ts"
   },
   "dependencies": {
     "sql.js": "^1.12.0",

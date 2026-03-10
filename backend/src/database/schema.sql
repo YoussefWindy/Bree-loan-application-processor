@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS applications (
   approved_loan_amount REAL,
   review_note TEXT,
   reviewed_by TEXT,
+  flagged_reason TEXT,
   retry_count INTEGER DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))

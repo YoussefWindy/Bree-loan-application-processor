@@ -16,6 +16,7 @@ export interface TransitionOptions {
   eventType: string;
   details?: Record<string, unknown>;
   retryId?: string;
+  flaggedReason?: string;
 }
 
 export async function transition(opts: TransitionOptions): Promise<string> {
@@ -33,11 +34,24 @@ export async function transition(opts: TransitionOptions): Promise<string> {
   const currentState = row[0].values[0][0] as string;
   validateTransition(currentState, opts.targetState);
 
-  // Update application status
-  db.run(
-    `UPDATE applications SET status = ?, updated_at = datetime('now') WHERE id = ?`,
-    [opts.targetState, opts.applicationId]
-  );
+  // Update application status (and flagged_reason if transitioning to flagged_for_review)
+  if (opts.targetState === 'flagged_for_review' && opts.flaggedReason) {
+    db.run(
+      `UPDATE applications SET status = ?, flagged_reason = ?, updated_at = datetime('now') WHERE id = ?`,
+      [opts.targetState, opts.flaggedReason, opts.applicationId]
+    );
+  } else if (currentState === 'flagged_for_review' && opts.targetState !== 'flagged_for_review') {
+    // Clear flagged_reason and advance retry_count when leaving flagged_for_review
+    db.run(
+      `UPDATE applications SET status = ?, flagged_reason = NULL, retry_count = retry_count + 1, updated_at = datetime('now') WHERE id = ?`,
+      [opts.targetState, opts.applicationId]
+    );
+  } else {
+    db.run(
+      `UPDATE applications SET status = ?, updated_at = datetime('now') WHERE id = ?`,
+      [opts.targetState, opts.applicationId]
+    );
+  }
 
   // Create audit log entry
   const auditId = uuidv4();

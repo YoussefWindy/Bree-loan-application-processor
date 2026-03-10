@@ -157,6 +157,7 @@ export async function submitApplication(input: SubmitApplicationInput) {
       score: scoreResult.totalScore,
       decision: scoreResult.decision,
     },
+    ...(scoreResult.decision === 'flagged_for_review' ? { flaggedReason: 'score_review' } : {}),
   });
 
   // If auto-approved, queue for disbursement
@@ -302,14 +303,43 @@ export async function reviewApplication(
 export async function getAuditLog(applicationId: string) {
   const db = await getDb();
   const result = db.exec(
-    `SELECT * FROM audit_log WHERE application_id = ? ORDER BY created_at ASC`,
+    `SELECT * FROM audit_log WHERE application_id = ? ORDER BY rowid DESC`,
     [applicationId]
   );
 
   if (result.length === 0) return [];
 
-  const columns = result[0].columns;
-  return result[0].values.map((values) => {
+  return parseAuditRows(result[0].columns, result[0].values);
+}
+
+export async function getGlobalAuditLog() {
+  const db = await getDb();
+  const result = db.exec(
+    `SELECT * FROM audit_log ORDER BY rowid DESC LIMIT 200`
+  );
+
+  if (result.length === 0) return [];
+
+  return parseAuditRows(result[0].columns, result[0].values);
+}
+
+export async function reprocessApplication(id: string) {
+  const app = await getApplication(id);
+
+  // Attempt to transition back to processing — the state machine will
+  // reject this for terminal states like 'denied' or 'disbursed'
+  await transition({
+    applicationId: id,
+    targetState: 'processing',
+    eventType: 'admin_reprocess_attempt',
+    details: { from_status: app.status },
+  });
+
+  return getApplication(id);
+}
+
+function parseAuditRows(columns: string[], rows: unknown[][]) {
+  return rows.map((values) => {
     const entry: Record<string, unknown> = {};
     columns.forEach((col, i) => {
       entry[col] = values[i];
